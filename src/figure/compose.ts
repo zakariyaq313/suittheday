@@ -14,9 +14,9 @@ import {
   type Oklch,
 } from '../color/convert';
 import { toSrgbGamut } from '../color/gamut';
-import { appPx, FIGURE_H, FIGURE_W, type GarmentPlanes } from './assets';
+import { appPx, FIGURE_ASSETS, FIGURE_H, FIGURE_W, type GarmentPlanes } from './assets';
 import { gaussianBlur, shiftDown } from './blur';
-import { jacketHem, showsBelow, type FigurePlan } from './plan';
+import { jacketHem, showsBelow, sidesShow, type FigurePlan } from './plan';
 
 /** Linear-light sRGB, 0 to 1. */
 export type LinearRgb = readonly [r: number, g: number, b: number];
@@ -256,16 +256,78 @@ function topKeep(layer: GarmentPlanes, top: GarmentPlanes, short: boolean): Floa
   return keep;
 }
 
+/** The body's side edge may wander this far in before its hem counts as reached (photo pixels). */
+const HEM_CORNER = 13;
+/** Below the hem, trousers widen to their own width over this many rows: to the middle of the thigh (photo pixels). */
+const TAKEN_IN = 520;
+/** No hem sits above this row: higher up, a sleeve can touch the body (photo pixels). */
+const WAIST = 790;
+
+/**
+ * Trousers under a top worn out. Each garment is photographed alone, so a knit's rib can be narrower than the
+ * hips of the trousers, and they'd stand out beside it. The cloth is taken in at the sides: no wider than what
+ * is worn over them down to its hem, then widening slowly to their own width. The middle of the photo stays as
+ * it is. `over` is what ends at the hips: the top as drawn, or the jacket where it hides the top's sides.
+ */
+function takenIn(over: Float32Array, trousers: GarmentPlanes): GarmentPlanes {
+  const alphaMain = trousers.alphaMain.slice();
+  const toneMain = trousers.toneMain.slice();
+  const middle = Math.floor(FIGURE_W / 2);
+  const from = Math.round((WAIST - FIGURE_ASSETS.crop[1]) * FIGURE_ASSETS.scale);
+  const rows = appPx(TAKEN_IN);
+  for (const way of [-1, 1]) {
+    const at = (y: number, d: number): number => y * FIGURE_W + middle + way * d;
+    // How far the cloth reaches from the middle, row by row, to where it ends there.
+    const reach: number[] = [];
+    for (let y = from; y < FIGURE_H; y++) {
+      let d = 0;
+      while (d < middle && (over[at(y, d)] ?? 0) >= 0.5) d++;
+      if (d === 0) break;
+      reach.push(d);
+    }
+    const widest = Math.max(0, ...reach);
+    const hem = reach.findLastIndex((d) => d >= widest - appPx(HEM_CORNER));
+    const edge = (reach[hem] ?? 0) - 1;
+    for (let row = 0; hem >= 0 && row < hem + rows; row++) {
+      const y = from + row;
+      // The trousers' own outer edge, to a fraction of a pixel, so their new one is as smooth.
+      let own = middle - 1;
+      while (own > 0 && (trousers.alphaMain[at(y, own)] ?? 0) < 0.5) own--;
+      const [inside, outside] = [
+        trousers.alphaMain[at(y, own)],
+        trousers.alphaMain[at(y, own + 1)],
+      ];
+      own += ((inside ?? 0) - 0.5) / Math.max(0.5, (inside ?? 0) - (outside ?? 0));
+      const below = Math.max(0, row - hem) / rows;
+      const wanted = row <= hem ? Math.min(edge, (reach[row] ?? edge) - 1) : edge;
+      const pull = (own - wanted) * (1 - below * below * (3 - 2 * below));
+      if (pull <= 0) continue;
+      for (let d = 1; d < middle; d++) {
+        const source = d + pull * (d / (own - pull)) ** 3;
+        const near = Math.min(middle - 1, Math.floor(source));
+        const next = Math.min(middle - 1, near + 1);
+        const t = Math.min(1, source - near);
+        const mix = (plane: Float32Array) =>
+          (plane[at(y, near)] ?? 0) * (1 - t) + (plane[at(y, next)] ?? 0) * t;
+        alphaMain[at(y, d)] = mix(trousers.alphaMain);
+        toneMain[at(y, d)] = mix(trousers.toneMain);
+      }
+    }
+  }
+  return { ...trousers, alphaMain, toneMain };
+}
+
 /**
  * Compose the figure. `garments` holds the plan's assets, decoded. Returns RGBA bytes, width × height,
  * transparent where nothing is drawn, so the page's own colour shows behind it.
+ * Without `finish` the photos are laid down as they are: no jacket's shadow, no trousers taken in.
  */
 export function composeFigure(
   plan: FigurePlan,
   garments: ReadonlyMap<string, GarmentPlanes>,
   colors: FigureColors,
   response: (color: LinearRgb, lit: number, surface?: Surface) => Light = toneResponse,
-  shadows = true,
+  finish = true,
 ): Uint8ClampedArray {
   const get = (id: string): GarmentPlanes => {
     const g = garments.get(id);
@@ -298,7 +360,7 @@ export function composeFigure(
   }
 
   const top = get(plan.top);
-  const bottom = get(plan.bottom);
+  let bottom = get(plan.bottom);
   const keep = layer ? topKeep(layer, top, plan.shortLayer) : null;
   const topClip = keep ? (i: number) => keep[i] ?? 0 : undefined;
 
@@ -326,9 +388,16 @@ export function composeFigure(
     );
   } else {
     // Trousers first; the untucked hem casts a soft shadow on them; then the top over the waist.
-    paint(cv, bottom.toneMain, bottom.alphaMain, colors.bottom, lightOn(bottom, colors.bottom));
     const drawn = new Float32Array(n);
     for (let i = 0; i < n; i++) drawn[i] = (top.alphaMain[i] ?? 0) * (keep ? (keep[i] ?? 0) : 1);
+    const jacketEnds = layer && !(plan.shortLayer && sidesShow(top.entry, layer.entry));
+    // A shirt's tail curves up at the sides, and trousers belong in the curve.
+    if (finish && plan.top !== 'ocbd-untucked')
+      bottom = takenIn(
+        jacketEnds ? drawn.map((a, i) => Math.max(a, layer.extra[i] ?? 0)) : drawn,
+        bottom,
+      );
+    paint(cv, bottom.toneMain, bottom.alphaMain, colors.bottom, lightOn(bottom, colors.bottom));
     const cast = gaussianBlur(
       shiftDown(drawn, FIGURE_W, appPx(HEM_DROP)),
       FIGURE_W,
@@ -344,7 +413,7 @@ export function composeFigure(
   if (layer && layerColor) {
     // The outside alone: the back of the jacket, collar and all, hangs behind the clothes.
     const outside = layer.alphaMain.map((a, i) => Math.max(0, a - (layer.alphaSub[i] ?? 0)));
-    if (shadows) {
+    if (finish) {
       const cast = gaussianBlur(
         shiftDown(outside, FIGURE_W, appPx(JACKET_SHADOW.drop)),
         FIGURE_W,

@@ -120,22 +120,23 @@ export function jacketHem(layer: AssetEntry): number[] {
   });
 }
 
+/** Whether the top hangs clearly below a short jacket at the sides, not only in its front opening. */
+export function sidesShow(top: AssetEntry, layer: AssetEntry): boolean {
+  const low = jacketHem(layer);
+  const overhang: number[] = [];
+  TORSO_COLUMNS.forEach((torso, j) => {
+    const h = top.hem?.[j] ?? -1;
+    if (torso && !layer.opening?.[j] && h > 0) overhang.push(h - (low[j] ?? 0));
+  });
+  return overhang.length === 0 || median(overhang) >= appPx(SLIVER);
+}
+
 /**
  * Under a short jacket, the columns where the top shows below the jacket's lower edge. Always in the
  * front opening, down to the top's own hem. At the sides only if the top hangs clearly below the
  * jacket there: a knit that ends at the bomber's band would otherwise peek out as a stray line.
  */
 export function showsBelow(top: AssetEntry, layer: AssetEntry): boolean[] {
-  const { hem, low, opening } = {
-    hem: top.hem ?? [],
-    low: jacketHem(layer),
-    opening: layer.opening ?? [],
-  };
-  const overhang: number[] = [];
-  TORSO_COLUMNS.forEach((torso, j) => {
-    const h = hem[j] ?? -1;
-    if (torso && !opening[j] && h > 0) overhang.push(h - (low[j] ?? 0));
-  });
-  const sides = overhang.length === 0 || median(overhang) >= appPx(SLIVER);
-  return TORSO_COLUMNS.map((torso, j) => torso && (Boolean(opening[j]) || sides));
+  const sides = sidesShow(top, layer);
+  return TORSO_COLUMNS.map((torso, j) => torso && (Boolean(layer.opening?.[j]) || sides));
 }
