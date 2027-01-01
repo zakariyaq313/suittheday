@@ -841,6 +841,11 @@ Each entry: what was built, the owner's calls, and what is worth understanding. 
 - *Worth understanding:* GitHub Pages only hands out files, so it can't send a wrong address elsewhere itself. It shows `404.html` instead, and ours has one line of script that replaces the address with the home page. Search engines still get the 404 code, so they know that the page doesn't exist.
 - *Worth understanding:* most sites name one official address per page (`rel=canonical`), so that Google doesn't see copies. We leave it out on purpose. The Share button in some phone browsers sends that address instead of the one on screen, and a shared outfit would be lost.
 
+**Session 46 (2 Jan): trousers as wide as the hem above them (D96).**
+- *Built, test-first:* the owner noticed joggers standing up on both sides of a jumper. Every garment is photographed alone, so a pair of trousers keeps its full hips even under a hem that would hold them in. The compositor now takes the sides in, and lets them out again slowly down to the middle of the thigh.
+- *Worth understanding:* it reads the hem from the picture. In each row it measures how far the top reaches from the middle; the last row before that reach shrinks is the hem. So it needs no list of garments, apart from the casual shirt, whose tail curves up at the sides on purpose.
+- *Worth understanding:* the cloth isn't squeezed evenly. A pixel moves by the cube of its distance from the middle, so the fly, the seams and the gap between the legs stay where they are, and nearly all of the change falls at the outer edge, where there is no detail to lose.
+
 **Still to come:**
 1. Launch polish.
 

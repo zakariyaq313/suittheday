@@ -764,3 +764,8 @@ It was called StyleVersed until now. The new name is used everywhere, including 
 - *No `rel=canonical`,* for the same reason as no `og:url` (D87): the Share button in some phone browsers sends that address, so a shared outfit would open the home page.
 - *A wrong address opens the home page* (`404.html`), keeps any outfit it held, and leaves nothing for Back to return to. It showed GitHub's own error page before.
 - *Without JavaScript* the page says that it needs it. It was blank.
+
+**2027-01-02 · D96 Trousers never stand out beside the hem of what is worn over them (owner's catch, session 46).** A jumper's ribbed hem is narrower than the hips of most trousers, and the two were photographed apart. So the trousers stood up on both sides of it, as if the jumper were lying on top of them.
+- *The fix* is one rule in the compositor, not new photos: the trousers' cloth is taken in at the sides. Down to the hem they're no wider than what is worn over them; below it they widen slowly, and by the middle of the thigh they're the photo as it was.
+- *Cutting them off at the hem came first.* It left a bulge on each hip right below the hem, which the owner noticed.
+- *It covers* jumpers, sweatshirts, T-shirts and polos over every pair of trousers, with or without a short jacket. The casual shirt worn out is left alone: its tail curves up at the sides, and trousers belong in the curve.
