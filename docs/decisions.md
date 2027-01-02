@@ -769,3 +769,9 @@ It was called StyleVersed until now. The new name is used everywhere, including 
 - *The fix* is one rule in the compositor, not new photos: the trousers' cloth is taken in at the sides. Down to the hem they're no wider than what is worn over them; below it they widen slowly, and by the middle of the thigh they're the photo as it was.
 - *Cutting them off at the hem came first.* It left a bulge on each hip right below the hem, which the owner noticed.
 - *It covers* jumpers, sweatshirts, T-shirts and polos over every pair of trousers, with or without a short jacket. The casual shirt worn out is left alone: its tail curves up at the sides, and trousers belong in the curve.
+
+**2027-01-02 · D97 The logo is a bow tie (owner, session 47; replaces D94's jacket).** Violet wings with a softly squared yellow knot, in flat colours, and no tile behind them (`public/favicon.svg`). The jacket was heavy, and at the size of a browser tab it turned into a smudge.
+- *Picked on the canvas "SuitTheDay icon", board H2:* the owner turned down folded shapes, letters and a flower first, then chose the bow tie from a dozen ways of drawing it.
+- *Does it read as a bow tie?* Eighteen fresh Claude sessions saw a bow tie without the name. With a square knot, "bow tie" was the first guess every time; with a round one, five times out of six. So the knot is square. They are not people, so this is a hint, not proof.
+- *Lookalikes:* compared by eye with 174 App Store icons for bow ties, outfits and menswear, and with four brands called Bowtie. None is close. This is not a trademark search.
+- *Where it shows:* as in D94: browser tabs, search results, phone home screens and Storybook's tab. The site's header, the outfit card and the link preview keep the name alone.

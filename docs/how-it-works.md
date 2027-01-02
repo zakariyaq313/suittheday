@@ -846,6 +846,11 @@ Each entry: what was built, the owner's calls, and what is worth understanding. 
 - *Worth understanding:* it reads the hem from the picture. In each row it measures how far the top reaches from the middle; the last row before that reach shrinks is the hem. So it needs no list of garments, apart from the casual shirt, whose tail curves up at the sides on purpose.
 - *Worth understanding:* the cloth isn't squeezed evenly. A pixel moves by the cube of its distance from the middle, so the fly, the seams and the gap between the legs stay where they are, and nearly all of the change falls at the outer edge, where there is no detail to lose.
 
+**Session 47 (2 Jan): a new logo, the bow tie (D97).**
+- *Built:* the owner's pick, a violet bow tie with a yellow knot, as one small drawing and the icons made from it. The jacket before it filled a dark tile, and was hard to make out in a tab.
+- *Worth understanding:* without a tile, whatever is behind the icon shows through. That's right in a tab, but an iPhone turns see-through pixels black, and Android cuts icons to its own shape. So those two files have a white ground, with the bow smaller in the middle. A test checks which files have a ground and which don't.
+- *Worth understanding:* the picked drawing and the final one differ by a hair. One pixel of a small tab is four units of the drawing, so the knot is 16 units wide and the gap beside it 4. Their sides then fall between pixels and stay sharp.
+
 **Still to come:**
 1. Launch polish.
 
