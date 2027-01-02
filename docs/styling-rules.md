@@ -108,7 +108,7 @@ Sources: Permanent Style 2011 *(excerpt)*; Gentleman's Gazette; Ape to Gentleman
 - Oxblood with black is soft-penalised ("too severe", Ape to Gentleman; D4).
 
 ## R10 · Khaki, stone and olive with black shoes: a formality mismatch (one school, medium weight)
-No authority calls it a colour clash. Black shoes read business; khaki, stone and olive read country or casual. Ape to Gentleman calls black with beige chinos "too much of a contrast"; Gentleman's Gazette bans black shoes from smart casual as "too formal". Flusser (p. 274) keeps dress-down leather "in the warmer, earthier brown family": black with chinos "would not be the debonair dresser's choice", though with flat-front khakis it reads "more modernist". So it stays a penalty, not a gate.
+No authority calls it a colour clash. Black shoes read business; khaki, stone and olive read country or casual. Ape to Gentleman calls black with beige chinos "too much of a contrast"; Gentleman's Gazette bans black shoes from smart casual as "too formal". Flusser (p. 274) keeps dress-down leather "in the warmer, earthier brown family": black with chinos "would not be the classicist's choice", though with flat-front khakis it reads "more modernist". So it stays a penalty, not a gate.
 **Engine:** score penalty (medium) for black smooth leather with a bottom in khaki, stone, sand, olive or moss.
 
 ## R11 · Navy is the most flexible colour: Consensus, with one-school edges

@@ -252,6 +252,86 @@ describe('soles', () => {
 const range = (from: number, to: number): number[] =>
   Array.from({ length: to - from }, (_, k) => from + k);
 
+describe('trousers under a top worn out', () => {
+  const BOTTOMS = [
+    ...['sweatpants', 'shorts', 'jeans', 'chinos'],
+    ...['linen-trousers', 'wool-trousers', 'suit-trousers'],
+  ];
+  const draw = (layer: string | null, top: string, bottom: string) => {
+    const plan = figurePlan({ layer, top, bottom, footwear: 'derby' });
+    const garments = loadFromDisk(plan);
+    const out = composeFigure(plan, garments, {
+      layer: [0, 0, 0],
+      top: [0, 0.6, 0],
+      bottom: [0.6, 0, 0],
+      footwear: [0, 0, 0],
+    });
+    const trousers = (x: number, y: number) => {
+      const p = (y * FIGURE_W + x) * 4;
+      return (out[p + 3] ?? 0) > 128 && (out[p] ?? 0) > 60 && (out[p + 1] ?? 0) < 60;
+    };
+    return { plan, garments, out, trousers };
+  };
+
+  it.each([
+    [null, 'crew-knit'],
+    [null, 'sweatshirt'],
+    [null, 'crew-tee'],
+    [null, 'polo'],
+    ['denim-jacket', 'sweatshirt'],
+    ['denim-jacket', 'crew-knit'],
+  ])('never stand out beside it above its hem: %s, %s', (layer, top) => {
+    for (const bottom of BOTTOMS) {
+      const { garments, trousers } = draw(layer, top, bottom);
+      const hem = garments.get(top)?.entry.hem ?? [];
+      // The hem a little way in from each side of the body, clear of its rounded corner.
+      const level = Math.floor(Math.min(hem[82] ?? 0, hem[246] ?? 0));
+      let beside = 0;
+      for (let y = 300; y < level - 6; y++)
+        for (let x = 56; x < 274; x++) if (trousers(x, y)) beside++;
+      expect([bottom, beside]).toEqual([bottom, 0]);
+    }
+  });
+
+  it.each([
+    [null, 'crew-knit'],
+    [null, 'crew-tee'],
+    ['bomber', 'crew-knit'],
+    ['denim-jacket', 'sweatshirt'],
+    ['denim-jacket', 'ocbd'],
+  ])('widen slowly below it, with no bulge and no gap: %s, %s', (layer, top) => {
+    for (const bottom of ['sweatpants', 'jeans', 'wool-trousers']) {
+      const { plan, garments, out } = draw(layer, top, bottom);
+      const own = garments.get(plan.bottom)?.alphaMain ?? new Float32Array();
+      const shown = (x: number, y: number) => (out[(y * FIGURE_W + x) * 4 + 3] ?? 0) / 255;
+      const hem = Math.ceil(Math.max(...(garments.get(plan.top)?.entry.hem ?? []).slice(56, 274)));
+      let gaps = 0;
+      for (let y = 300; y < 460; y++)
+        for (let x = 92; x < 236; x++)
+          if ((own[y * FIGURE_W + x] ?? 0) > 0.99 && shown(x, y) < 0.98) gaps++;
+      expect([bottom, gaps]).toEqual([bottom, 0]);
+
+      // The left edge, row by row, to a fraction of a pixel: the summed cover of the columns beside the leg.
+      const edge = (y: number) => {
+        let covered = 0;
+        for (let x = 56; x < 110; x++) covered += shown(x, y);
+        return covered;
+      };
+      if (plan.top === 'ocbd-untucked') continue;
+      let steepest = 0;
+      for (let y = hem + 2; y < hem + 120; y++)
+        steepest = Math.max(steepest, edge(y + 4) - edge(y));
+      expect([bottom, steepest < 1.2]).toEqual([bottom, true]);
+
+      // From the middle of the thigh down, they are the photo as it is.
+      let changed = 0;
+      for (let i = (hem + 205) * FIGURE_W; i < 700 * FIGURE_W; i++)
+        if ((own[i] ?? 0) > 0.99 && (out[i * 4 + 3] ?? 0) < 250) changed++;
+      expect([bottom, changed]).toEqual([bottom, 0]);
+    }
+  });
+});
+
 describe('a top below a short jacket', () => {
   it('reaches the hips when it is a T-shirt or a polo, so no trousers show beside it', () => {
     for (const layer of ['denim-jacket', 'bomber']) {

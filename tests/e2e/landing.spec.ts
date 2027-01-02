@@ -170,6 +170,23 @@ test('the logo is there for browser tabs, Google and phone home screens', async 
   expect(await link('[rel="apple-touch-icon"]')).toBe('/apple-touch-icon.png');
   expect(await sizeOf('/apple-touch-icon.png')).toBe('180x180');
 
+  // iOS turns see-through pixels black, and Android cuts a maskable icon to its own shape,
+  // so those two need a ground. The others have none: the tab shows around the bow tie.
+  const corner = (path: string) =>
+    page.evaluate(async (src) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d');
+      context?.drawImage(img, 0, 0);
+      return context?.getImageData(0, 0, 1, 1).data[3];
+    }, path);
+  expect(await corner('/apple-touch-icon.png')).toBe(255);
+  expect(await corner('/icon-maskable.png')).toBe(255);
+  for (const path of ['/favicon.svg', '/favicon.ico', '/icon-192.png', '/icon-512.png'])
+    expect(await corner(path)).toBe(0);
+
   // Android reads its icons from the manifest.
   const manifest = await page.request.get((await link('[rel="manifest"]')) ?? 'missing');
   const { name, icons } = (await manifest.json()) as {
